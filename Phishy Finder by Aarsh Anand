@@ -1,0 +1,937 @@
+import streamlit as st
+import random
+
+st.set_page_config(
+    page_title="Cyber Arena | Level Up Your Cyber Smarts",
+    page_icon="",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# Set up the look and feel of the app 
+st.markdown("""
+<style>
+.stApp {
+    background: linear-gradient(135deg, #080d18, #1a1f3b);
+    color:     color: #D6DEEF;;
+}
+[data-testid="stSidebar"] {
+    background: #0b1220;
+    border-right: 1px solid #24334b;
+}
+h1,h2,h3, p { color: #FFFFFF !important; }
+h4{colour:#45D6B0 !important; }
+
+
+div.stButton > button {
+    background: #123d3b;
+    color: #FFFFFF;
+    border: 1px solid #39f5c8;
+    border-radius: 10px;
+    min-height: 42px;
+}
+div.stButton > button:hover {
+    background: #20534e;
+    color: #FFFFFF;
+    border-color: #FFFFFF;
+}
+[data-testid="stMetric"] {
+    background: #111a2b;
+    border: 1px solid #24334b;
+    padding: 16px;
+    border-radius: 12px;
+}
+</style>
+""", unsafe_allow_html=True)
+
+# Questions for each training mission 
+QUESTIONS = {
+    "Cyber Academy": {
+        "Easy": [
+            {
+                "q": "Your friend wants to borrow your password. What’s the safest move?",
+                "options": [
+                    "Share it with friends",
+                    "Keep it private",
+                    "Post it online",
+                    "Use your name only",
+                ],
+                "answer": "Keep it private",
+                "explanation": "Keep your password to yourself, and choose one that other people can’t easily guess.",
+            },
+            {
+                "q": "Which password would be the toughest for someone to guess?",
+                "options": ["123456", "password", "cat", "R!ver9#Moon42"],
+                "answer": "R!ver9#Moon42",
+                "explanation": "Long passwords that you don’t reuse are much harder for someone to guess.",
+            },
+            {
+                "q": "A random file lands in your inbox. What should you do before opening it?",
+                "options": [
+                    "Open it immediately",
+                    "Forward it to everyone",
+                    "Check whether it is trustworthy",
+                    "Disable security",
+                ],
+                "answer": "Check whether it is trustworthy",
+                "explanation": "A surprise attachment could contain harmful software, so check that it’s safe before opening it.",
+            },
+            {
+                "q": "Why is it risky to use your birthday as your password?",
+                "options": ["It is too long", "People may be able to guess it", "It blocks updates", "It changes your username"],
+                "answer": "People may be able to guess it",
+                "explanation": "Personal details such as birthdays can be easy for someone to discover or guess.",
+            },
+            {
+                "q": "A game asks for your home address even though it does not need it. What should you do?",
+                "options": ["Enter it quickly", "Ask a stranger what to do", "Do not share it and check with a trusted adult", "Post it in chat"],
+                "answer": "Do not share it and check with a trusted adult",
+                "explanation": "Only share personal information when it is genuinely needed and the request is trustworthy.",
+            },
+            {
+                "q": "What should you do if a stranger sends you an unexpected friend request?",
+                "options": ["Accept immediately", "Share your password", "Be cautious and tell a trusted adult if concerned", "Send them your address"],
+                "answer": "Be cautious and tell a trusted adult if concerned",
+                "explanation": "You do not know who is really behind an unfamiliar account, so be careful about connecting.",
+            },
+            {
+                "q": "Which is a good way to protect a password?",
+                "options": ["Write it in a public post", "Use a password manager with adult guidance if needed", "Tell every friend", "Use the word password"],
+                "answer": "Use a password manager with adult guidance if needed",
+                "explanation": "A password manager can help store unique passwords securely.",
+            },
+            {
+                "q": "You see a pop-up saying your device is infected and you must click now. What is safest?",
+                "options": ["Click it right away", "Call the number in the pop-up", "Close it and ask a trusted adult if unsure", "Download its file"],
+                "answer": "Close it and ask a trusted adult if unsure",
+                "explanation": "Scare tactics and urgent pop-ups can be tricks to make you install harmful software.",
+            },
+            {
+                "q": "What is personal information?",
+                "options": ["A public weather report", "Your home address or phone number", "A cartoon character's name", "A game level number"],
+                "answer": "Your home address or phone number",
+                "explanation": "Personal information can identify or help someone contact you.",
+            },
+            {
+                "q": "Why should you log out on a shared computer?",
+                "options": ["To make the screen brighter", "To help stop others using your account", "To delete the internet", "To speed up typing"],
+                "answer": "To help stop others using your account",
+                "explanation": "Logging out reduces the chance that the next person can access your account.",
+            },
+            {
+                "q": "A message from a friend asks for your password. What should you remember?",
+                "options": ["Friends always need passwords", "Passwords should stay private", "Send it only at night", "Change it to your name first"],
+                "answer": "Passwords should stay private",
+                "explanation": "Even if an account appears to belong to a friend, do not share your password.",
+            },
+            {
+                "q": "What should you do before downloading a new app?",
+                "options": ["Check that it is from a trusted source", "Click the first ad", "Turn off all protections", "Share your password"],
+                "answer": "Check that it is from a trusted source",
+                "explanation": "Trusted app stores and careful checks help reduce the risk of installing a harmful or fake app.",
+            },
+            {
+                "q": "What does a screen lock help protect?",
+                "options": ["Your device from unauthorized access", "Your Wi-Fi from rain", "Your keyboard from dust", "Your battery from charging"],
+                "answer": "Your device from unauthorized access",
+                "explanation": "A screen lock helps keep other people from opening your device without permission.",
+            },
+            {
+                "q": "You accidentally click a suspicious link. What should you do?",
+                "options": ["Enter all your details", "Ignore any warning", "Close the page and tell a trusted adult", "Forward the link"],
+                "answer": "Close the page and tell a trusted adult",
+                "explanation": "Tell someone who can help, especially if you entered information or downloaded something.",
+            },
+            {
+                "q": "Which detail is safest to use as a public username?",
+                "options": ["Your full name and birthday", "Your home address", "A nickname that does not reveal private details", "Your phone number"],
+                "answer": "A nickname that does not reveal private details",
+                "explanation": "A nickname can help protect your identity when you interact online.",
+            },
+            {
+                "q": "Why should you be careful with online quizzes asking lots of personal questions?",
+                "options": ["They always improve security", "They may collect information about you", "They fix your device", "They create stronger Wi-Fi"],
+                "answer": "They may collect information about you",
+                "explanation": "Some quizzes gather personal details that can be misused or shared.",
+            },
+            {
+                "q": "What is the safest response to cyberbullying?",
+                "options": ["Send threats back", "Save evidence, block or report, and tell a trusted adult", "Share it with everyone", "Give the bully your password"],
+                "answer": "Save evidence, block or report, and tell a trusted adult",
+                "explanation": "Keep evidence and get help rather than escalating the situation.",
+            },
+            {
+                "q": "Why should you keep your device's security features turned on?",
+                "options": ["They help protect against threats", "They make every message true", "They prevent all mistakes", "They reveal passwords"],
+                "answer": "They help protect against threats",
+                "explanation": "Security features provide useful protection, though you still need to be alert.",
+            },
+        ],
+        "Medium": [
+            {
+                "q": "How does two-factor authentication make your account safer?",
+                "options": [
+                    "A second verification step",
+                    "A public password",
+                    "A faster internet connection",
+                    "An extra username only",
+                ],
+                "answer": "A second verification step",
+                "explanation": "Two-factor authentication asks you to prove it’s really you in a second way, even if someone knows your password.",
+            },
+            {
+                "q": "What are phishing messages trying to trick you into doing?",
+                "options": [
+                    "Fixing a computer",
+                    "Tricking people into revealing information",
+                    "Updating software",
+                    "Backing up files",
+                ],
+                "answer": "Tricking people into revealing information",
+                "explanation": "Phishing messages and fake websites try to trick you into handing over private information.",
+            },
+            {
+                "q": "Why should you install app and software updates?",
+                "options": [
+                    "They always make games free",
+                    "They remove all passwords",
+                    "They can fix security weaknesses",
+                    "They make phishing impossible",
+                ],
+                "answer": "They can fix security weaknesses",
+                "explanation": "Updates often fix security gaps that attackers might otherwise take advantage of.",
+            },
+            {
+                "q": "You receive an email claiming your account will close unless you sign in through its link. What is the safest action?",
+                "options": ["Use the link immediately", "Verify through the service's official app or website", "Reply with your password", "Forward it to everyone"],
+                "answer": "Verify through the service's official app or website",
+                "explanation": "Urgent threats are a common phishing tactic. Check independently using a trusted route.",
+            },
+            {
+                "q": "Why is it safer to use a different password for every important account?",
+                "options": ["It makes typing faster", "A leaked password cannot automatically unlock all your accounts", "It stops all spam", "It hides your username"],
+                "answer": "A leaked password cannot automatically unlock all your accounts",
+                "explanation": "Unique passwords limit the damage if one service suffers a breach.",
+            },
+            {
+                "q": "What is the purpose of a backup?",
+                "options": ["To make files public", "To recover data if the original is lost or damaged", "To remove every virus automatically", "To share passwords"],
+                "answer": "To recover data if the original is lost or damaged",
+                "explanation": "Backups provide another copy of important data in case something goes wrong.",
+            },
+            {
+                "q": "A website's address is misspelled by one letter compared with the real site. What might this indicate?",
+                "options": ["A guaranteed update", "A look-alike site designed to deceive visitors", "A faster connection", "A secure backup"],
+                "answer": "A look-alike site designed to deceive visitors",
+                "explanation": "Attackers sometimes use similar-looking domains to trick people into trusting fake websites.",
+            },
+            {
+                "q": "What is social engineering in cybersecurity?",
+                "options": ["Building social media apps", "Manipulating people into revealing information or taking unsafe actions", "Repairing a router", "Encrypting a file"],
+                "answer": "Manipulating people into revealing information or taking unsafe actions",
+                "explanation": "Social engineering targets human trust and emotions rather than only technical weaknesses.",
+            },
+            {
+                "q": "Why should you review app permissions?",
+                "options": ["Apps should access everything", "An app may request access it does not need", "Permissions always improve battery life", "It removes the need for updates"],
+                "answer": "An app may request access it does not need",
+                "explanation": "Limiting unnecessary permissions reduces the amount of data an app can access.",
+            },
+            {
+                "q": "What does a firewall generally help do?",
+                "options": ["Filter network traffic according to rules", "Write your homework", "Guarantee every download is safe", "Create strong passwords for every site"],
+                "answer": "Filter network traffic according to rules",
+                "explanation": "A firewall helps control network connections based on configured security rules.",
+            },
+            {
+                "q": "You get a login approval notification that you did not request. What should you do?",
+                "options": ["Approve it to make it disappear", "Deny it and secure your account", "Share the notification online", "Ignore repeated alerts forever"],
+                "answer": "Deny it and secure your account",
+                "explanation": "An unexpected approval request may mean someone is trying to sign in to your account.",
+            },
+            {
+                "q": "Why can public charging stations pose a security concern?",
+                "options": ["Every station steals data", "A compromised connection could attempt data access, so a charge-only cable or adapter can help", "Charging always removes passwords", "They disable encryption everywhere"],
+                "answer": "A compromised connection could attempt data access, so a charge-only cable or adapter can help",
+                "explanation": "Using a charge-only cable or adapter reduces the chance of data transfer through an untrusted port.",
+            },
+            {
+                "q": "What is malware?",
+                "options": ["Software designed to cause harm or perform unwanted actions", "A password backup", "A trusted update only", "A type of screen lock"],
+                "answer": "Software designed to cause harm or perform unwanted actions",
+                "explanation": "Malware includes harmful programs such as viruses, spyware, and ransomware.",
+            },
+            {
+                "q": "A friend sends an unusual request for money from their account. What should you do?",
+                "options": ["Pay without checking", "Verify with your friend through another channel", "Ask for their password", "Post their message publicly"],
+                "answer": "Verify with your friend through another channel",
+                "explanation": "Their account may have been taken over, so confirm the request independently.",
+            },
+            {
+                "q": "What is the main benefit of automatic security updates?",
+                "options": ["They can install important fixes promptly", "They guarantee no scam can work", "They publish your files", "They remove the need for backups"],
+                "answer": "They can install important fixes promptly",
+                "explanation": "Timely updates help close known weaknesses that attackers may target.",
+            },
+            {
+                "q": "Why should you avoid installing software from unknown websites?",
+                "options": ["It may contain fake or harmful software", "It always costs more", "It makes your screen smaller", "It prevents all updates"],
+                "answer": "It may contain fake or harmful software",
+                "explanation": "Unknown download sources may distribute modified apps or malware.",
+            },
+            {
+                "q": "What does a privacy setting on a social account help control?",
+                "options": ["Who can see certain information or posts", "Whether the internet exists", "How electricity works", "Whether passwords are needed anywhere"],
+                "answer": "Who can see certain information or posts",
+                "explanation": "Privacy settings can limit the audience for your content, though they do not remove every risk.",
+            },
+            {
+                "q": "Why is it important to report a suspicious message instead of only deleting it?",
+                "options": ["Reporting may help a service detect and block similar messages", "It guarantees a prize", "It shares your password", "It turns off your account permanently"],
+                "answer": "Reporting may help a service detect and block similar messages",
+                "explanation": "Reports can help platforms identify patterns and protect other users.",
+            },
+        ],
+        "Hard": [
+            {
+                "q": "In cybersecurity, what does the “least privilege” rule mean?",
+                "options": [
+                    "Give everyone administrator access",
+                    "Give only the access needed",
+                    "Use the same password everywhere",
+                    "Never update software",
+                ],
+                "answer": "Give only the access needed",
+                "explanation": "Giving people only the access they need can limit the damage if an account is misused.",
+            },
+            {
+                "q": "What does encryption do to help protect your information?",
+                "options": [
+                    "Turns data into a protected encoded form",
+                    "Automatically deletes malware",
+                    "Improves Wi-Fi speed",
+                    "Makes every website safe",
+                ],
+                "answer": "Turns data into a protected encoded form",
+                "explanation": "Encryption scrambles information so it can’t be understood without the right key.",
+            },
+            {
+                "q": "What does it mean when software has a vulnerability?",
+                "options": [
+                    "A computer wallpaper",
+                    "A weakness that could be exploited",
+                    "A strong password",
+                    "A backup copy",
+                ],
+                "answer": "A weakness that could be exploited",
+                "explanation": "A vulnerability is a weakness that someone could use to get around a system’s protections.",
+            },
+            {
+                "q": "What is a zero-day vulnerability?",
+                "options": ["A weakness that is publicly known and already patched everywhere", "A vulnerability with no available fix or very little time for defenders to respond", "A password that lasts one day", "A scheduled backup"],
+                "answer": "A vulnerability with no available fix or very little time for defenders to respond",
+                "explanation": "Zero-day issues are especially challenging because defenders may not have a patch ready when exploitation begins.",
+            },
+            {
+                "q": "What is the main purpose of a cryptographic hash?",
+                "options": ["To produce a fixed-length digest used to check data integrity", "To reverse encryption without a key", "To increase internet speed", "To create a user account"],
+                "answer": "To produce a fixed-length digest used to check data integrity",
+                "explanation": "A hash can help detect whether data has changed, though it is not the same as encryption.",
+            },
+            {
+                "q": "Why is multi-factor authentication stronger than a password alone?",
+                "options": ["It adds another independent proof of identity", "It makes usernames unnecessary in every system", "It guarantees a device has no malware", "It publishes login attempts"],
+                "answer": "It adds another independent proof of identity",
+                "explanation": "An attacker generally needs more than the password to complete authentication.",
+            },
+            {
+                "q": "What is a man-in-the-middle attack?",
+                "options": ["An attacker secretly intercepts or alters communication between parties", "A device runs out of storage", "A user forgets a password", "A backup is copied twice"],
+                "answer": "An attacker secretly intercepts or alters communication between parties",
+                "explanation": "The attacker positions themselves between communicating parties to observe or change data.",
+            },
+            {
+                "q": "Why is network segmentation useful?",
+                "options": ["It separates parts of a network to limit access and contain incidents", "It makes every device publicly accessible", "It removes the need for authentication", "It guarantees all emails are genuine"],
+                "answer": "It separates parts of a network to limit access and contain incidents",
+                "explanation": "Segmentation can prevent an attacker who reaches one area from freely moving to others.",
+            },
+            {
+                "q": "What is the purpose of a digital certificate in HTTPS?",
+                "options": ["To help authenticate a website's identity and support encrypted connections", "To prove every page is honest", "To remove the need for a domain name", "To store all user passwords in public"],
+                "answer": "To help authenticate a website's identity and support encrypted connections",
+                "explanation": "Certificates help establish the identity associated with a website connection, but do not guarantee the site's intentions are good.",
+            },
+            {
+                "q": "What does defense in depth mean?",
+                "options": ["Using multiple layers of security controls", "Relying on one perfect password", "Turning off monitoring", "Giving all users administrator rights"],
+                "answer": "Using multiple layers of security controls",
+                "explanation": "If one protection fails, other layers may still prevent or limit an attack.",
+            },
+            {
+                "q": "What is ransomware designed to do?",
+                "options": ["Lock or encrypt data and demand payment", "Improve backup quality", "Verify website certificates", "Automatically teach safe browsing"],
+                "answer": "Lock or encrypt data and demand payment",
+                "explanation": "Ransomware commonly blocks access to files or systems and demands money to restore access.",
+            },
+            {
+                "q": "Why should security logs be protected from tampering?",
+                "options": ["They help investigators understand events and timelines", "They make every attack impossible", "They replace all backups", "They let anyone reset passwords"],
+                "answer": "They help investigators understand events and timelines",
+                "explanation": "Reliable logs provide evidence that helps teams detect and investigate suspicious activity.",
+            },
+            {
+                "q": "What is the principle of separation of duties?",
+                "options": ["Split sensitive tasks among people or roles so one person cannot misuse the whole process alone", "Let one account control everything", "Use one password for a team", "Keep all security logs public"],
+                "answer": "Split sensitive tasks among people or roles so one person cannot misuse the whole process alone",
+                "explanation": "Separating critical responsibilities reduces opportunities for mistakes or abuse.",
+            },
+            {
+                "q": "What is a supply-chain attack in software security?",
+                "options": ["Compromising a supplier or software dependency to affect its users", "Delivering a computer by truck", "Updating a password manager", "Replacing a monitor cable"],
+                "answer": "Compromising a supplier or software dependency to affect its users",
+                "explanation": "An attacker may target a trusted component or provider to reach many downstream systems.",
+            },
+            {
+                "q": "Why should secrets such as API keys not be placed in public source code?",
+                "options": ["Anyone who finds them may misuse the associated access", "They make code run too quickly", "They automatically expire in seconds", "They prevent code from compiling"],
+                "answer": "Anyone who finds them may misuse the associated access",
+                "explanation": "Secrets exposed in public repositories can be copied and abused, so they should be stored securely and rotated if leaked.",
+            },
+            {
+                "q": "What is the main goal of an incident response plan?",
+                "options": ["Prepare people to detect, contain, investigate, and recover from security incidents", "Guarantee incidents never happen", "Remove the need for software updates", "Make every account an administrator"],
+                "answer": "Prepare people to detect, contain, investigate, and recover from security incidents",
+                "explanation": "A plan helps teams act quickly and consistently when a security problem occurs.",
+            },
+            {
+                "q": "What is the difference between authentication and authorization?",
+                "options": ["Authentication checks who you are; authorization determines what you may access", "They both mean deleting files", "Authorization checks your identity; authentication sets file sizes", "There is no difference"],
+                "answer": "Authentication checks who you are; authorization determines what you may access",
+                "explanation": "Systems first establish identity and then decide which actions that identity is allowed to perform.",
+            },
+            {
+                "q": "Why is patch prioritization important when many vulnerabilities exist?",
+                "options": ["Teams can address the most urgent and risky weaknesses first", "It means no patch is ever needed", "It makes all vulnerabilities identical", "It prevents the use of backups"],
+                "answer": "Teams can address the most urgent and risky weaknesses first",
+                "explanation": "Prioritization helps focus limited time on weaknesses with the greatest likely impact and exposure.",
+            },
+        ],
+    },
+    "URL Detective": [
+        {
+            "q": "One of these links looks fishy. Which one would you avoid?",
+            "options": [
+                "https://www.wikipedia.org/",
+                "https://www.google.com/",
+                "https://paypaI.example.com/login",
+                "https://www.python.org/",
+            ],
+            "answer": "https://paypaI.example.com/login",
+            "explanation": "Look for misleading names and unusual domains. The example uses a look-alike character.",
+        },
+        {
+            "q": "A message sends you to secure-bank.example.ru instead of your bank’s usual website. What’s the safest move?",
+            "options": [
+                "Enter your password",
+                "Avoid the link and visit the official site yourself",
+                "Download its attachment",
+                "Send it to your contacts",
+            ],
+            "answer": "Avoid the link and visit the official site yourself",
+            "explanation": "Use the bank's official app or a known website address.",
+        },
+        {
+            "q": "A site has HTTPS in its address. Does that mean it’s definitely safe?",
+            "options": [
+                "Yes, always",
+                "No, scam sites can also use HTTPS",
+                "Only on phones",
+                "Only for shopping",
+            ],
+            "answer": "No, scam sites can also use HTTPS",
+            "explanation": "HTTPS helps protect the connection, but even scam websites can use it. Check the web address and the site itself, too.",
+        },
+    ],
+    "Scam Simulator": [
+        {
+            "q": "A message says, “You’ve won a prize! Pay a fee to claim it.” What would you do?",
+            "options": [
+                "Pay immediately",
+                "Share your bank details",
+                "Treat it as suspicious and verify independently",
+                "Send it to friends",
+            ],
+            "answer": "Treat it as suspicious and verify independently",
+            "explanation": "Be cautious: scammers often invent prizes and then ask you to pay a fee to claim them.",
+        },
+        {
+            "q": "Someone pretending to be tech support asks for your one-time code. What’s your move?",
+            "options": [
+                "Share it",
+                "Refuse and contact official support independently",
+                "Post it online",
+                "Send a screenshot",
+            ],
+            "answer": "Refuse and contact official support independently",
+            "explanation": "Never give a one-time code to someone who contacts you out of the blue. Contact the real support team through an official channel instead.",
+        },
+        {
+            "q": "An online seller asks you to pay outside the marketplace. What’s the safer option?",
+            "options": [
+                "Use the marketplace's protected payment method",
+                "Send cash to a stranger",
+                "Share your account password",
+                "Ignore all warnings",
+            ],
+            "answer": "Use the marketplace's protected payment method",
+            "explanation": "Paying through the marketplace’s own system usually gives you more protection if something goes wrong.",
+        },
+    ],
+    "True or False": [
+        {
+            "q": "Using the same password for every account is a good idea.",
+            "options": ["True", "False"],
+            "answer": "False",
+            "explanation": "If you reuse a password and one account is hacked, your other accounts could be at risk too.",
+        },
+        {
+            "q": "A scammer could pretend to be someone you know.",
+            "options": ["True", "False"],
+            "answer": "True",
+            "explanation": "Even if a message seems to come from someone you know, check with them another way before acting on an unusual request.",
+        },
+        {
+            "q": "If you’re on public Wi-Fi, you can trust every device connected to it.",
+            "options": ["True", "False"],
+            "answer": "False",
+            "explanation": "Public Wi-Fi isn’t automatically unsafe, but you should still be careful and avoid entering sensitive details on sites you don’t trust.",
+        },
+    ],
+    "Cyber Boss Battle": [
+        {
+            "q": "You get an alert that someone signed in to your school account from a place you’ve never been. You’re still able to log in. What’s the smartest next move?",
+            "options": [
+                "Ignore it because your account still works",
+                "Tell the school’s IT team, change your password through the official site, and check your sign-in settings",
+                "Message the unknown person and ask what they were doing",
+                "Delete the alert so nobody worries",
+            ],
+            "answer": "Tell the school’s IT team, change your password through the official site, and check your sign-in settings",
+            "explanation": "An unfamiliar sign-in can mean someone has your password. Report it, secure the account through an official route, and check for changes you didn’t make.",
+        },
+        {
+            "q": "You find a USB drive outside the computer lab. A friend says, “Just plug it in for a second—we’ll see whose it is.” What should you do?",
+            "options": [
+                "Plug it in, but don’t open any files",
+                "Use your own laptop because it has antivirus",
+                "Hand it to a teacher or IT staff member without plugging it in",
+                "Try it on a public computer instead",
+            ],
+            "answer": "Hand it to a teacher or IT staff member without plugging it in",
+            "explanation": "Even checking the drive can expose a computer to risk. Let school staff handle it safely.",
+        },
+        {
+            "q": "A site you normally use suddenly asks for your full name, home address, phone number, and password to “keep your account active.” The page looks real. What’s the safest call?",
+            "options": [
+                "Fill it in because the design looks familiar",
+                "Enter only your address and see what happens",
+                "Stop and check through the site’s official app or a known address, and ask a trusted adult if needed",
+                "Use a made-up address but your real password",
+            ],
+            "answer": "Stop and check through the site’s official app or a known address, and ask a trusted adult if needed",
+            "explanation": "A convincing design doesn’t prove a page is genuine. Check independently, and don’t hand over unnecessary personal details or passwords.",
+        },
+        {
+            "q": "Your friend sends you a message saying they urgently need a game gift card. They’re using their usual account, but the message sounds unlike them. What should you do before helping?",
+            "options": [
+                "Buy the card quickly so they aren’t upset",
+                "Ask them to prove it by sending their password",
+                "Check with them using another way to contact them",
+                "Forward the message to your whole class",
+            ],
+            "answer": "Check with them using another way to contact them",
+            "explanation": "An account can be taken over. Confirm unusual requests through a separate channel before sending money or codes.",
+        },
+        {
+            "q": "A pop-up says your computer is infected and gives you a phone number to call. It won’t stop flashing, and it says you have only one minute. What’s the best response?",
+            "options": [
+                "Call the number because the warning sounds urgent",
+                "Download the tool it recommends",
+                "Close the page without calling or downloading anything, then get help from a trusted adult or IT support",
+                "Type your password into the pop-up to unlock the computer",
+            ],
+            "answer": "Close the page without calling or downloading anything, then get help from a trusted adult or IT support",
+            "explanation": "Scare pop-ups use panic and time pressure to push people into unsafe actions. Don’t use the contact details or downloads they provide.",
+        },
+        {
+            "q": "You accidentally typed your password into a page that now seems fake. You use that same password on two other accounts. What should you do first?",
+            "options": [
+                "Wait to see if anything bad happens",
+                "From a trusted device, change the exposed password and any reused passwords, then tell a trusted adult or the account support team",
+                "Send the password to a friend so they can check it",
+                "Delete your browser history and assume you’re safe",
+            ],
+            "answer": "From a trusted device, change the exposed password and any reused passwords, then tell a trusted adult or the account support team",
+            "explanation": "A password entered on a fake page may be stolen. Change it anywhere it was reused, use a trusted device, and get help securing the accounts.",
+        },
+        {
+            "q": "Your team discovers that a shared project folder contains a file nobody recognizes, and several files have strange new names. What’s the safest way to respond?",
+            "options": [
+                "Open the strange file to find out what it does",
+                "Delete everything immediately so the problem disappears",
+                "Stop using the affected files, alert the responsible teacher or IT team, and follow their instructions",
+                "Copy the files to every computer as a backup",
+            ],
+            "answer": "Stop using the affected files, alert the responsible teacher or IT team, and follow their instructions",
+            "explanation": "Unexpected files and changed names can be signs of a security incident. Avoid opening or spreading files, and let the people responsible investigate and recover safely.",
+        },
+    ],
+}
+
+SHOP = {
+    "XP Booster": {"cost": 100, "description": "Earn 2x XP on future correct answers."},
+    "Coin Magnet": {"cost": 150, "description": "Earn extra coins on future correct answers."},
+    "Streak Shield": {"cost": 120, "description": "One streak protection charge."},
+    "Golden Badge": {"cost": 250, "description": "A golden profile badge."},
+    "Neon Legend Title": {"cost": 400, "description": "A legendary profile title."},
+}
+
+DEFAULTS = {
+    "codename": "Cyber Rookie",
+    "xp": 0,
+    "coins": 100,
+    "total_coins": 100,
+    "streak": 0,
+    "best_streak": 0,
+    "answers_correct": 0,
+    "games_played": 0,
+    "owned_items": [],
+    "achievements": [],
+    "mistakes": [],
+    "mode": None,
+    "difficulty": "Easy",
+    "questions": [],
+    "question_index": 0,
+    "score": 0,
+    "feedback": None,
+    "answered": False,
+    "game_active": False,
+    "game_finished": False,
+    "current_question": None,
+    "last_game": None,
+}
+
+for key, value in DEFAULTS.items():
+    if key not in st.session_state:
+        st.session_state[key] = value.copy() if isinstance(value, (list, dict)) else value
+
+# Helper functions that keep the game running smoothly 
+def award_achievements():
+    checks = [
+        (st.session_state.xp >= 100, "First Century", "Earn 100 XP"),
+        (st.session_state.answers_correct >= 10, "Sharp Shooter", "Answer 10 questions correctly"),
+        (st.session_state.best_streak >= 5, "Unstoppable", "Reach a 5-answer streak"),
+        (st.session_state.games_played >= 5, "Dedicated Defender", "Finish 5 games"),
+    ]
+    for condition, name, description in checks:
+        if condition and name not in st.session_state.achievements:
+            st.session_state.achievements.append(name)
+
+def start_game(mode, difficulty="Easy"):
+    if mode == "Cyber Academy":
+        pool = QUESTIONS[mode][difficulty]
+    else:
+        pool = QUESTIONS[mode]
+
+    st.session_state.mode = mode
+    st.session_state.difficulty = difficulty
+    st.session_state.questions = random.sample(pool, len(pool))
+    st.session_state.question_index = 0
+    st.session_state.score = 0
+    st.session_state.feedback = None
+    st.session_state.answered = False
+    st.session_state.game_active = True
+    st.session_state.game_finished = False
+    st.session_state.current_question = None
+    st.session_state.last_game = mode
+
+def next_question():
+    st.session_state.question_index += 1
+    st.session_state.feedback = None
+    st.session_state.answered = False
+    st.session_state.current_question = None
+    if st.session_state.question_index >= len(st.session_state.questions):
+        st.session_state.game_active = False
+        st.session_state.game_finished = True
+        st.session_state.games_played += 1
+        award_achievements()
+
+def submit_answer(question, choice):
+    correct = choice == question["answer"]
+    st.session_state.answered = True
+
+    if correct:
+        st.session_state.score += 1
+        st.session_state.answers_correct += 1
+        st.session_state.streak += 1
+        st.session_state.best_streak = max(
+            st.session_state.best_streak, st.session_state.streak
+        )
+
+        xp_gain = 20 if "XP Booster" in st.session_state.owned_items else 10
+        coin_gain = 15 if "Coin Magnet" in st.session_state.owned_items else 5
+        st.session_state.xp += xp_gain
+        st.session_state.coins += coin_gain
+        st.session_state.total_coins += coin_gain
+        st.session_state.feedback = ("success", question["explanation"])
+    else:
+        st.session_state.streak = 0
+        st.session_state.mistakes.append({
+            "mode": st.session_state.mode,
+            "question": question["q"],
+            "your_answer": choice,
+            "correct_answer": question["answer"],
+        })
+        st.session_state.feedback = ("error", question["explanation"])
+
+    award_achievements()
+
+# Build the navigation sidebar 
+st.sidebar.markdown("#  CYBER ARENA")
+st.sidebar.caption("Think sharp. Spot the traps on the internet")
+page = st.sidebar.radio(
+    "Choose a mission",
+    [
+        "Home Base",
+        "Cyber Academy",
+        "URL Detective",
+        "Scam Simulator",
+        "Quickfire: True or False",
+        "Final Boss Challenge",
+        "Gear Shop",
+        "Trophies & Milestones",
+        "Learn From Misses",
+        "My Player Card",
+        
+    ],
+)
+
+st.sidebar.divider()
+st.sidebar.metric("Total XP", st.session_state.xp)
+st.sidebar.metric("Coins", st.session_state.coins)
+st.sidebar.metric("Current streak", st.session_state.streak)
+
+# Show the player's progress at the top of the page 
+st.markdown("#  CYBER ARENA")
+st.caption("The internet is full of tricks. Build the skills to spot them.")
+
+col1, col2, col3, col4 = st.columns(4)
+col1.metric("Total XP", st.session_state.xp)
+col2.metric(" COINS", st.session_state.coins)
+col3.metric("Best streak", st.session_state.best_streak)
+col4.metric("Games played", st.session_state.games_played)
+
+st.divider()
+
+# Main dashboard and mission shortcuts 
+if page == "Home Base":
+    st.markdown(f"## Welcome back, {st.session_state.codename}! ")
+    st.write("Ready to put your cyber instincts to the test? Pick a mission and jump in. Nail a question to earn XP and coins.")
+
+    a, b = st.columns(2)
+    with a:
+        st.markdown("###  Cyber Academy")
+        st.write("From password basics to tougher security puzzles, choose your level and sharpen your skills.")
+        difficulty = st.selectbox(
+            "Choose difficulty", ["Easy", "Medium", "Hard"], key="dashboard_difficulty"
+        )
+        if st.button("Start Academy", use_container_width=True):
+            start_game("Cyber Academy", difficulty)
+            st.rerun()
+    with b:
+        st.markdown("###  URL Detective")
+        st.write("Something about that link feel off? Follow the clues and catch the fakes before they catch you.")
+        if st.button("Start URL Detective", use_container_width=True):
+            start_game("URL Detective")
+            st.rerun()
+
+    a, b, c = st.columns(3)
+    with a:
+        st.markdown("###  Scam Simulator")
+        if st.button("Try the Scam Simulator", use_container_width=True):
+            start_game("Scam Simulator")
+            st.rerun()
+    with b:
+        st.markdown("###  Quickfire: True or False")
+        if st.button("Play True or False", use_container_width=True):
+            start_game("True or False")
+            st.rerun()
+    with c:
+        st.markdown("###  Final Boss Challenge")
+        if st.button("Start the Boss Battle", use_container_width=True):
+            start_game("Cyber Boss Battle")
+            st.rerun()
+
+    st.markdown("###  Your wins so far")
+    if st.session_state.achievements:
+        st.write(" • ".join(st.session_state.achievements))
+    else:
+        st.info("Every cyber legend starts somewhere. Finish a mission to unlock your first achievement!")
+
+
+MODE_PAGES = {
+    "Cyber Academy": "Cyber Academy",
+    "URL Detective": "URL Detective",
+    "Scam Simulator": "Scam Simulator",
+    "Quickfire: True or False": "True or False",
+    "Final Boss Challenge": "Cyber Boss Battle",
+}
+
+if page in MODE_PAGES:
+    st.markdown(f"##  {page}")
+
+    if page == "Cyber Academy":
+        selected_difficulty = st.selectbox(
+            "Difficulty", ["Easy", "Medium", "Hard"], key="academy_difficulty"
+        )
+    else:
+        selected_difficulty = "Easy"
+
+    if st.button(f"Start {page}", key="start_" + page):
+        start_game(MODE_PAGES[page], selected_difficulty)
+        st.rerun()
+
+if st.session_state.game_active:
+    questions = st.session_state.questions
+    index = st.session_state.question_index
+    question = questions[index]
+
+    st.divider()
+    st.markdown(f"###  Mission: {st.session_state.mode}")
+    st.progress((index + 1) / len(questions))
+    st.caption(f"Challenge {index + 1} of {len(questions)} — you’ve got this!")
+
+    st.markdown(f"### {question['q']}")
+
+    if not st.session_state.answered:
+        choice = st.radio(
+            "What’s your move?",
+            question["options"],
+            key=f"answer_{st.session_state.mode}_{index}",
+        )
+        if st.button("Lock in my answer", use_container_width=True):
+            submit_answer(question, choice)
+            st.rerun()
+    else:
+        status, explanation = st.session_state.feedback
+        if status == "success":
+            st.success("Correct!  You read that perfectly. XP and coins added to your haul.")
+        else:
+            st.error("Oof, this one got away! The correct answer is: " + question["answer"])
+        st.info(explanation)
+
+        if st.button("Next challenge →", use_container_width=True):
+            next_question()
+            st.rerun()
+
+# Show the results when a mission ends 
+if st.session_state.game_finished:
+    st.divider()
+    total = len(st.session_state.questions)
+    score = st.session_state.score
+    st.markdown("#  Mission complete!")
+    st.metric("Your score", f"{score} / {total}")
+    st.progress(score / total if total else 0)
+
+    if score == total:
+        st.balloons()
+        st.success("Flawless run!  Every answer was spot-on. That’s elite work.")
+    elif score >= total / 2:
+        st.success("Solid run! You’re getting sharper with every challenge. Keep going!")
+    else:
+        st.info("Even the best players miss a clue now and then. Check what tripped you up, then jump back in.")
+
+    if st.button("Run it back "):
+        start_game(st.session_state.last_game, st.session_state.difficulty)
+        st.rerun()
+
+    if st.button("Back to Home Base"):
+        st.session_state.game_finished = False
+        st.session_state.mode = None
+        st.rerun()
+
+# Let players spend coins on useful upgrades 
+if page == "Gear Shop":
+    st.markdown("##  Cyber Gear Shop")
+    st.write(f"Your wallet has **{st.session_state.coins} coins**. Spend them wisely, rookie.")
+
+    for name, item in SHOP.items():
+        with st.container(border=True):
+            col1, col2 = st.columns([3, 1])
+            with col1:
+                st.markdown(f"### {name}")
+                st.write(item["description"])
+                st.caption(f"Cost: {item['cost']} coins")
+            with col2:
+                if name in st.session_state.owned_items:
+                    st.success("Owned")
+                elif st.button("Unlock item", key="buy_" + name):
+                    if st.session_state.coins >= item["cost"]:
+                        st.session_state.coins -= item["cost"]
+                        st.session_state.owned_items.append(name)
+                        st.success(f"Nice choice! {name} is now yours. ")
+                        st.rerun()
+                    else:
+                        st.error("You’re a few coins short. Play another mission and come back for it!")
+
+if page == "Trophies & Milestones":
+    st.markdown("##  Trophies & Milestones")
+    achievement_info = {
+        "First Century": "Earn 100 XP",
+        "Sharp Shooter": "Answer 10 questions correctly",
+        "Unstoppable": "Reach a 5-answer streak",
+        "Dedicated Defender": "Finish 5 games",
+    }
+    for name, description in achievement_info.items():
+        if name in st.session_state.achievements:
+            st.success(f" **{name}** — {description}")
+        else:
+            st.info(f" **{name}** — {description}")
+
+if page == "Learn From Misses":
+    st.markdown("##  Learn From Misses")
+    if not st.session_state.mistakes:
+        st.success("Nothing to review yet. Keep learning as you go.")
+    else:
+        for number, mistake in enumerate(reversed(st.session_state.mistakes), 1):
+            with st.expander(f"{number}. {mistake['question']}"):
+                st.write("**Mode:**", mistake["mode"])
+                st.write("**Your answer:**", mistake["your_answer"])
+                st.write("**Correct answer:**", mistake["correct_answer"])
+if page == "My Player Card":
+    st.markdown("##  My Player Card")
+    st.write("### Your codename")
+    with st.form("profile_form"):
+        new_name = st.text_input(
+            "What should we call you in the Arena?", value=st.session_state.codename, max_chars=24
+        )
+        submitted = st.form_submit_button("Save my player name")
+        if submitted:
+            if new_name.strip():
+                st.session_state.codename = new_name.strip()
+                st.success("Player name updated. Looking sharp! ")
+            else:
+                st.error("Your player name can’t be blank. Give yourself a name first!")
+
+    st.markdown("### Your stats at a glance")
+    st.write("**Total XP:**", st.session_state.xp)
+    st.write("**Current coins:**", st.session_state.coins)
+    st.write("**Lifetime coins earned:**", st.session_state.total_coins)
+    st.write("**Correct answers:**", st.session_state.answers_correct)
+    st.write("**Games completed:**", st.session_state.games_played)
+    st.write("**Best streak:**", st.session_state.best_streak)
+    st.write("**Owned items:**", ", ".join(st.session_state.owned_items) or "None")
+
+st.sidebar.divider()
+st.sidebar.caption("Cyber Arena • Stay curious. Stay alert. Stay safe.")
